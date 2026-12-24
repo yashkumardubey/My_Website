@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 import { createOwnerBlobStore } from '../lib/owner-blob-store.js'
-import { readOwnerMailConfig } from '../lib/owner-mail-config.js'
+import { readOwnerMailConfig, classifyOwnerMailFailure } from '../lib/owner-mail-config.js'
 import { createOwnerDocumentsHandler, readOwnerConfig } from '../lib/owner-documents.js'
 
 export default async function handler(req, res) {
@@ -16,8 +16,13 @@ export default async function handler(req, res) {
     const config = readOwnerMailConfig()
     const transporter = nodemailer.createTransport(config.transport)
     const sendMail = async (options) => {
-      const result = await transporter.sendMail({ ...options, from: config.from })
-      if (!result.accepted?.some(address => address.toLowerCase() === options.to)) throw new Error('Email rejected')
+      try {
+        const result = await transporter.sendMail({ ...options, from: config.from })
+        if (!result.accepted?.some(address => address.toLowerCase() === options.to)) throw new Error('Email rejected')
+      } catch (error) {
+        console.warn('Owner document SMTP delivery failed', classifyOwnerMailFailure(error))
+        throw error
+      }
     }
     return await createOwnerDocumentsHandler({ store, sendMail, emails, secret })(req, res)
   } catch {
