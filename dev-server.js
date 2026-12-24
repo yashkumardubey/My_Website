@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { handleSendEmail } from './api/send-email-handler.js';
+import handleOwnerDocuments from './api/owner-documents.js';
 import { handleGetResources } from './api/resources-handler.js';
 
 dotenv.config();
@@ -18,6 +19,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // API Routes - MUST be before Vite middleware
 app.post('/api/send-email', handleSendEmail);
+app.all('/api/owner-documents', handleOwnerDocuments);
+app.get('/Yash_Kumar_Dubey_Resume.pdf', (_req, res) => res.status(410).send('This document is no longer publicly available.'));
 
 // Student resources (CMS-backed with static fallback)
 app.get('/api/resources', handleGetResources);

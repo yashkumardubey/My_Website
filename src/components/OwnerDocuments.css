@@ -1,0 +1,33 @@
+.owner-documents { width: 100%; }
+.owner-documents-panel {
+  margin-top: 14px;
+  padding: 20px;
+  max-width: 480px;
+  box-sizing: border-box;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  text-align: left;
+}
+.owner-documents-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.owner-documents-heading h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; }
+.owner-documents-close, .owner-documents-reset {
+  border: 0; background: transparent; color: var(--text-primary); font: inherit; cursor: pointer;
+}
+.owner-documents-close { padding: 8px; display: flex; }
+.owner-documents-reset { text-decoration: underline; font-size: 13px; text-align: left; }
+.owner-documents-panel p { font-size: 14px; line-height: 1.5; margin: 12px 0; }
+.owner-documents-panel form { display: grid; gap: 8px; }
+.owner-documents-panel label { font-size: 13px; font-weight: 600; }
+.owner-documents-panel input, .owner-documents-panel select {
+  width: 100%; max-width: 100%; box-sizing: border-box; min-height: 42px;
+  background: var(--bg-primary); color: var(--text-primary);
+  border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; font: inherit;
+}
+.owner-documents-panel button:disabled { opacity: .65; cursor: not-allowed; }
+.owner-documents-panel button:focus-visible, .owner-documents-panel input:focus-visible, .owner-documents-panel select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.owner-documents-message, .owner-documents-error { border-left: 3px solid currentColor; padding-left: 10px; }
+.owner-documents-error { font-weight: 600; }

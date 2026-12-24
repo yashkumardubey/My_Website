@@ -5,7 +5,7 @@
  *  - Fonts/images: stale-while-revalidate
  */
 
-const CACHE_VERSION = 'portfolio-v1';
+const CACHE_VERSION = 'portfolio-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_URL = '/';
@@ -20,7 +20,6 @@ const PRECACHE_URLS = [
   '/favicon-512-maskable.png',
   '/pic-800.webp',
   '/pic-400.webp',
-  '/Yash_Kumar_Dubey_Resume.pdf',
 ];
 // identity:precachelist:end
 
@@ -57,7 +56,7 @@ self.addEventListener('fetch', (event) => {
   // Skip non-GET and API calls
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname === '/Yash_Kumar_Dubey_Resume.pdf') return;
   if (url.origin !== self.location.origin) return; // external: let browser handle
 
   // Navigation requests: network-first, fallback to cache, then offline

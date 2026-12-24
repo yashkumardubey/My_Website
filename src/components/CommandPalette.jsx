@@ -20,6 +20,7 @@ import {
 import { owner, socials } from '../config/site'
 import { useTheme } from '../context/ThemeContext'
 import './CommandPalette.css'
+import { openOwnerDocuments } from './OwnerDocuments'
 
 // Open-event so any component (e.g. the nav trigger) can request the palette
 // without prop drilling: window.dispatchEvent(new CustomEvent('cmd-palette:open'))
@@ -97,10 +98,7 @@ export default function CommandPalette() {
 
   const downloadResume = useCallback(() => {
     close()
-    const link = document.createElement('a')
-    link.href = owner.resume
-    link.download = ''
-    link.click()
+    openOwnerDocuments()
   }, [close])
 
   const openExternal = useCallback(
@@ -148,8 +146,8 @@ export default function CommandPalette() {
         group: 'Actions',
         hint: 'PDF',
         icon: FiFileText,
-        label: 'Download resume',
-        kw: 'cv resume pdf download',
+        label: 'Private résumé / portfolio downloads',
+        kw: 'cv resume portfolio pdf download otp',
         run: downloadResume,
       },
       {

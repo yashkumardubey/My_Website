@@ -41,7 +41,7 @@ export const owner = {
   email: 'ydubey020@gmail.com',
   photo: '/pic-800.webp',
   photoSmall: '/pic-400.webp',
-  resume: '/Yash_Kumar_Dubey_Resume.pdf',
+  resume: '/#owner-documents',
   worksFor: 'Freelance / Consulting',
   bio: 'DevOps Engineer & Cloud Architect with 3+ years of experience designing and implementing scalable cloud infrastructure, automating CI/CD pipelines, and optimizing Linux environments.',
   knowsAbout: [

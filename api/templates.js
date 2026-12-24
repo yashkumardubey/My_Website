@@ -10,7 +10,6 @@ const BRANDING = {
   name: config.owner.name,
   role: config.owner.role,
   site: config.site.url,
-  resume: config.owner.resume,
   color: config.colors.brand,
   accent: config.colors.accent,
 };
@@ -126,9 +125,7 @@ export function autoReplyTemplate(data) {
     </p>
     <p style="margin:0 0 24px;color:#475569;font-size:15px;line-height:1.7;">
       In the meantime, feel free to check out my
-      <a href="${BRANDING.site}/#projects" style="color:${BRANDING.color};text-decoration:none;">projects</a>
-      or download my
-      <a href="${BRANDING.site}${BRANDING.resume}" style="color:${BRANDING.color};text-decoration:none;">resume</a>.
+      <a href="${BRANDING.site}/#projects" style="color:${BRANDING.color};text-decoration:none;">projects</a>.
     </p>
     <hr style="border:none;border-top:1px solid #e6ebff;margin:24px 0;" />
     <p style="margin:0;color:#475569;font-size:14px;line-height:1.7;"><strong>Your message:</strong></p>

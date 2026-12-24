@@ -153,7 +153,6 @@ function buildPrecacheBlock() {
     "  '/favicon-512-maskable.png',",
     `  '${owner.photo}',`,
     `  '${owner.photoSmall}',`,
-    `  '${owner.resume}',`,
     '];',
   ].join('\n');
 }

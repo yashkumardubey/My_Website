@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { FiMenu, FiX, FiSun, FiMoon, FiCommand } from 'react-icons/fi'
 import { owner } from '../config/site'
 import { OPEN_COMMAND } from './CommandPalette'
+import { openOwnerDocuments } from './OwnerDocuments'
 import './Navigation.css'
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
@@ -11,12 +12,6 @@ export default function Navigation({ isDark, setIsDark, activeSection }) {
 
   const toggleMenu = () => setIsOpen(!isOpen)
 
-  const handleNameClick = () => {
-    const link = document.createElement('a')
-    link.href = owner.resume
-    link.download = true
-    link.click()
-  }
 
   const handleNavClick = (target) => {
     // Close menu if open
@@ -60,7 +55,7 @@ export default function Navigation({ isDark, setIsDark, activeSection }) {
               decoding="async"
             />
           </a>
-          <span className="brand-text" onClick={handleNameClick} style={{ cursor: 'pointer' }} title="Download Resume">{owner.name}</span>
+          <button type="button" className="brand-text" onClick={openOwnerDocuments} title="Open private downloads">{owner.name}</button>
         </div>
 
         <div className={`nav-menu ${isOpen ? 'active' : ''}`} id="nav-menu">

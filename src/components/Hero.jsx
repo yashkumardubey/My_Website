@@ -4,6 +4,7 @@ import './Hero.css'
 import ParticleBackground from './ParticleBackground'
 import ScrollReveal from './ScrollReveal'
 import CountUp from './CountUp'
+import OwnerDocuments from './OwnerDocuments'
 import { getExperience } from '../utils/experience'
 import { owner, socials, org } from '../config/site'
 
@@ -78,6 +79,8 @@ export default function Hero() {
               </button>
               </div>
             </ScrollReveal>
+
+            <OwnerDocuments />
 
             <ScrollReveal direction="up" delay={250}>
               <div className="hero-social">

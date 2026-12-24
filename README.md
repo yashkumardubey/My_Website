@@ -133,3 +133,8 @@ This project is proprietary and confidential. Unauthorized copying, modification
 ## Contact
 
 Feel free to reach out if you have any questions or suggestions!
+
+
+### Private résumé and portfolio access
+
+The private download form is email-only and requires an OTP for one of two explicitly configured owner Gmail accounts. The student resource downloads remain public. Follow [private document deployment setup](docs/PRIVATE_DOCUMENTS.md) to provision the PDFs and configure the server before enabling access.
