@@ -1,5 +1,5 @@
 import React from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import OwnerDocuments from './OwnerDocuments'
@@ -9,6 +9,8 @@ const ACCESS = 'a'.repeat(64)
 const firstChallenge = 'b'.repeat(48)
 const reply = (result, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => result })
 const opened = () => reply({ success: true })
+
+beforeEach(() => sessionStorage.clear())
 
 describe('hidden owner download form', () => {
   it('requires private key and OTP verification, then emails instead of linking PDFs', async () => {
@@ -82,11 +84,53 @@ describe('hidden owner download form', () => {
     } finally { fetcher.mockRestore() }
   }, 10000)
 
+  it('restores pending request metadata after a reload with the secure session, without retaining the code or bearer', async () => {
+    const user = userEvent.setup()
+    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValueOnce(opened())
+      .mockResolvedValueOnce(reply({ success: true, challengeId: firstChallenge, reference: 'BBBBBB', resendAfter: 60, expiresIn: 600 }))
+      .mockResolvedValueOnce(opened()).mockResolvedValueOnce(reply({ success: true }))
+    try {
+      const view = render(<OwnerDocuments accessKey={ACCESS} onClose={vi.fn()} />)
+      await user.type(await screen.findByLabelText(/authorized email/i), 'owner@example.com')
+      await user.click(screen.getByRole('button', { name: /send verification code/i }))
+      await user.type(await screen.findByLabelText(/verification code/i), '12345678')
+      const saved = sessionStorage.getItem('owner-document-request-v1')
+      expect(saved).toContain('BBBBBB')
+      expect(saved).not.toContain('12345678')
+      expect(saved).not.toContain(ACCESS)
+      view.unmount()
+      render(<OwnerDocuments accessKey={null} onClose={vi.fn()} />)
+      expect(await screen.findByText('BBBBBB')).toBeInTheDocument()
+      expect(screen.getByLabelText(/verification code/i)).toHaveValue('')
+      expect(screen.getByLabelText(/authorized email/i)).toHaveValue('owner@example.com')
+      expect(fetcher.mock.calls[2][1].headers.Authorization).toBeUndefined()
+      await user.type(screen.getByLabelText(/verification code/i), '12345678')
+      await user.click(screen.getByRole('button', { name: /verify & email/i }))
+      expect(await screen.findByText(/sent to your verified email/i)).toBeInTheDocument()
+      expect(sessionStorage.getItem('owner-document-request-v1')).toBeNull()
+    } finally { fetcher.mockRestore() }
+  })
+
+  it('shows a connection retry instead of silently returning to the homepage on transient failures', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    const fetcher = vi.spyOn(global, 'fetch').mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(opened())
+    try {
+      render(<OwnerDocuments accessKey={ACCESS} onClose={onClose} />)
+      expect(await screen.findByText('Unable to open this page')).toBeInTheDocument()
+      expect(onClose).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: 'Try again' }))
+      expect(await screen.findByRole('heading', {name:'Private documents'})).toBeInTheDocument()
+    } finally { fetcher.mockRestore() }
+  })
+
   it('removes the private URL fragment before mounting analytics', () => {
     const history = { replaceState: vi.fn() }
     expect(readPrivateEntry({ pathname: '/access', hash: '#' + ACCESS }, history)).toEqual({ privateVisit: true, accessKey: ACCESS })
-    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/')
+    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/access')
     expect(readPrivateEntry({ pathname: '/', hash: '#about' }, history)).toEqual({ privateVisit: false, accessKey: null })
+    expect(readPrivateEntry({ pathname: '/access', hash: '' }, history)).toEqual({ privateVisit: true, accessKey: null })
     expect(readPrivateEntry({ pathname: '/access', hash: '#invalid' }, history)).toEqual({ privateVisit: true, accessKey: null })
+    expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '/')
   })
 })

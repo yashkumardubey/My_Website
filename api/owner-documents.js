@@ -2,7 +2,7 @@ import nodemailer from 'nodemailer'
 import { createOwnerBlobStore } from '../lib/owner-blob-store.js'
 import { readOwnerMailConfig, classifyOwnerMailFailure } from '../lib/owner-mail-config.js'
 import { createOwnerDocumentsHandler, readOwnerConfig } from '../lib/owner-documents.js'
-import { hasOwnerPortalAccess } from '../lib/owner-portal-access.js'
+import { hasOwnerPortalAccess, hasOwnerLinkKey, createOwnerSessionCookie, clearOwnerSessionCookie } from '../lib/owner-portal-access.js'
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store')
@@ -15,7 +15,15 @@ export default async function handler(req, res) {
   if (!req.headers?.['content-type']?.toLowerCase().startsWith('application/json')) {
     return res.status(415).json({ error: 'JSON required.' })
   }
-  if (req.body?.action === 'open') return res.status(200).json({ success: true })
+  if (req.body?.action === 'open') {
+    // A valid link establishes the session; cookie-only opens do not extend it.
+    if (hasOwnerLinkKey(req)) res.setHeader('Set-Cookie', createOwnerSessionCookie())
+    return res.status(200).json({ success: true })
+  }
+  if (req.body?.action === 'close') {
+    res.setHeader('Set-Cookie', clearOwnerSessionCookie())
+    return res.status(200).json({ success: true })
+  }
 
   try {
     const { emails, secret } = readOwnerConfig()

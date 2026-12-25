@@ -21,7 +21,7 @@ const SpeedInsights = lazy(() =>
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App initialOwnerKey={accessKey} />
+    <App initialOwnerKey={accessKey} initialPrivateVisit={privateVisit && /^\/access\/?$/.test(window.location.pathname)} />
     {!privateVisit && <Analytics />}
     {!privateVisit && !isLocalHost && (
       <Suspense fallback={null}>

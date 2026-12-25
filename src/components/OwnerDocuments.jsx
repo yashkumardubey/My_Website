@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { FiArrowLeft, FiCheckCircle, FiFileText, FiLock, FiMail, FiRefreshCw, FiShield, FiClock } from 'react-icons/fi'
 import './OwnerDocuments.css'
+import { readOwnerRequest, saveOwnerRequest } from '../owner-session'
 
 const countdown = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 const secondsUntil = (until, now) => Math.max(0, Math.ceil((until - now) / 1000))
@@ -9,7 +10,8 @@ async function callOwner(accessKey, body) {
   const response = await fetch('/api/owner-documents', {
     method: 'POST',
     cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessKey}` },
+    headers: { 'Content-Type': 'application/json', ...(accessKey ? { Authorization: `Bearer ${accessKey}` } : {}) },
+    credentials: 'same-origin',
     body: JSON.stringify(body),
   })
   return { response, result: await response.json() }
@@ -17,6 +19,8 @@ async function callOwner(accessKey, body) {
 
 export default function OwnerDocuments({ accessKey, onClose }) {
   const [authorized, setAuthorized] = useState(false)
+  const [openingError, setOpeningError] = useState(false)
+  const [openAttempt, setOpenAttempt] = useState(0)
   const [email, setEmail] = useState('')
   const [document, setDocument] = useState('both')
   const [code, setCode] = useState('')
@@ -35,14 +39,27 @@ export default function OwnerDocuments({ accessKey, onClose }) {
   // private link. Invalid keys quietly return to the public home page.
   useEffect(() => {
     let active = true
-    if (!/^[a-f0-9]{64}$/.test(accessKey || '')) { onClose(); return }
+    if (accessKey && !/^[a-f0-9]{64}$/.test(accessKey)) { onClose(); return }
+    setOpeningError(false)
     callOwner(accessKey, { action: 'open' }).then(({ response, result }) => {
       if (!active) return
-      if (response.ok && result.success) setAuthorized(true)
-      else onClose()
-    }).catch(() => { if (active) onClose() })
+      if (response.ok && result.success) {
+        const pendingRequest = readOwnerRequest()
+        if (pendingRequest) {
+          setEmail(pendingRequest.email)
+          setDocument(pendingRequest.document)
+          setChallenge(pendingRequest.challenge)
+          setRetryByEmail({ [pendingRequest.email]: pendingRequest.retryAt })
+          setMessage('Use the verification code from the email with the matching reference.')
+        }
+        setAuthorized(true)
+      } else if (response.status === 404) {
+        saveOwnerRequest(null)
+        onClose()
+      } else setOpeningError(true)
+    }).catch(() => { if (active) setOpeningError(true) })
     return () => { active = false }
-  }, [accessKey, onClose])
+  }, [accessKey, onClose, openAttempt])
 
   useEffect(() => {
     if (!authorized) return
@@ -57,6 +74,20 @@ export default function OwnerDocuments({ accessKey, onClose }) {
   const ownerEmail = email.trim().toLowerCase()
   const retrySeconds = secondsUntil(retryByEmail[ownerEmail] || 0, now)
   const expirySeconds = challenge ? secondsUntil(challenge.expiresAt, now) : 0
+
+  useEffect(() => {
+    if (!authorized) return
+    saveOwnerRequest(challenge && !delivered ? {
+      email: ownerEmail, document, challenge, retryAt: retryByEmail[ownerEmail] || 0,
+    } : null)
+  }, [authorized, ownerEmail, document, challenge, retryByEmail, delivered])
+
+  async function closePortal() {
+    saveOwnerRequest(null)
+    setBusy(true)
+    try { await callOwner(accessKey, { action: 'close' }) } catch { /* Session will expire automatically. */ }
+    onClose()
+  }
 
   function setWait(seconds) {
     if (!Number.isFinite(seconds) || seconds <= 0) return
@@ -83,7 +114,7 @@ export default function OwnerDocuments({ accessKey, onClose }) {
       const { response, result } = await callOwner(accessKey, action === 'verify'
         ? { action, email: ownerEmail, document, challengeId: challenge?.id, code }
         : { action, email: ownerEmail, document })
-      if (response.status === 404) { onClose(); return }
+      if (response.status === 404) { saveOwnerRequest(null); onClose(); return }
       if (!response.ok || !result.success) {
         if (Number.isFinite(result.retryAfter)) setWait(result.retryAfter)
         if (result.challengeInvalidated) { setChallenge(null); setCode('') }
@@ -128,12 +159,21 @@ export default function OwnerDocuments({ accessKey, onClose }) {
     perform(challenge ? 'verify' : 'request')
   }
 
-  if (!authorized) return null
+  if (!authorized) return openingError ? (
+    <main className="owner-portal">
+      <section className="owner-documents-panel owner-connection-error">
+        <h1>Unable to open this page</h1>
+        <p>Please check your connection and try again.</p>
+        <button type="button" className="owner-primary" onClick={() => setOpenAttempt(n => n + 1)}>Try again</button>
+        <button type="button" className="owner-text-button" onClick={onClose}>Back to website</button>
+      </section>
+    </main>
+  ) : null
 
   return (
     <main className="owner-portal" aria-labelledby="owner-documents-heading">
       <div className="owner-portal-shell">
-        <button type="button" className="owner-return" onClick={onClose} disabled={busy}>
+        <button type="button" className="owner-return" onClick={closePortal} disabled={busy}>
           <FiArrowLeft aria-hidden="true" /> Back to website
         </button>
         <section className="owner-documents-panel">
@@ -179,7 +219,7 @@ export default function OwnerDocuments({ accessKey, onClose }) {
                 <label htmlFor="owner-document-code">8-digit verification code</label>
                 <input id="owner-document-code" ref={codeInput} type="password" inputMode="numeric"
                   autoComplete="one-time-code" pattern="[0-9]{8}" required maxLength={8}
-                  placeholder="••••••••" className="owner-code" value={code} disabled={busy || expirySeconds === 0}
+                  placeholder="Enter verification code" className="owner-code" value={code} disabled={busy || expirySeconds === 0}
                   onChange={e => setCode(e.target.value.replace(/[^0-9]/g, ''))} />
                 <p className="owner-code-hint">Look in Inbox, Spam or All Mail. If the sender and recipient are the same, also check Sent. Match the reference above.</p>
               </div>}

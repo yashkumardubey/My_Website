@@ -173,12 +173,17 @@ function AppInner() {
   )
 }
 
-export default function App({ initialOwnerKey = null }) {
+export default function App({ initialOwnerKey = null, initialPrivateVisit = false }) {
   const [ownerKey, setOwnerKey] = useState(initialOwnerKey)
-  const closeOwner = React.useCallback(() => setOwnerKey(null), [])
+  const [privateView, setPrivateView] = useState(initialPrivateVisit || Boolean(initialOwnerKey))
+  const closeOwner = React.useCallback(() => {
+    setOwnerKey(null)
+    setPrivateView(false)
+    if (/^\/access\/?$/.test(window.location.pathname)) history.replaceState(null, '', '/')
+  }, [])
   return (
     <ThemeProvider>
-      {ownerKey ? <Suspense fallback={null}><OwnerDocuments accessKey={ownerKey} onClose={closeOwner} /></Suspense> : <AppInner />}
+      {privateView ? <Suspense fallback={null}><OwnerDocuments accessKey={ownerKey} onClose={closeOwner} /></Suspense> : <AppInner />}
     </ThemeProvider>
   )
 }
