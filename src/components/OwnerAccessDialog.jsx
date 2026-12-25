@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { FiLock, FiX } from 'react-icons/fi'
 import OwnerDocuments from './OwnerDocuments'
 import { callOwner } from '../owner-api'
+import { deriveOwnerBearer, isOwnerKeyInput } from '../owner-access-key'
 import { saveOwnerRequest } from '../owner-session'
 import './OwnerDocuments.css'
 
@@ -42,8 +43,7 @@ export default function OwnerAccessDialog({ onDismiss }) {
   async function unlock(event) {
     event.preventDefault()
     if (pending.current) return
-    const normalized = key.trim().toLowerCase()
-    if (!/^[a-f0-9]{64}$/.test(normalized)) {
+    if (!isOwnerKeyInput(key)) {
       setError('Enter your private owner access key.')
       return
     }
@@ -51,7 +51,9 @@ export default function OwnerAccessDialog({ onDismiss }) {
     setBusy(true)
     setError('')
     try {
-      const { response, result } = await callOwner(normalized, { action: 'open' })
+      const bearer = await deriveOwnerBearer(key)
+      if (!alive.current) return
+      const { response, result } = await callOwner(bearer, { action: 'open' })
       if (!alive.current) return
       if (response.ok && result.success) {
         setKey('')
@@ -96,7 +98,7 @@ export default function OwnerAccessDialog({ onDismiss }) {
                 <div className="owner-field">
                   <label htmlFor="owner-access-key">Access key</label>
                   <input id="owner-access-key" ref={field} className="owner-key-input" type="password"
-                    autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={64}
+                    autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={128}
                     required value={key} disabled={busy} onChange={e => { setKey(e.target.value); setError('') }} />
                 </div>
                 <button type="submit" className="owner-primary" disabled={busy}>{busy ? 'Checking…' : 'Unlock'}</button>

@@ -1,5 +1,6 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { webcrypto, pbkdf2Sync } from 'node:crypto'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import OwnerAccessDialog from './OwnerAccessDialog'
@@ -66,6 +67,27 @@ describe('concealed owner access in the public site', () => {
     expect(fetcher.mock.calls[3][1].headers.Authorization).toBeUndefined()
     expect(fetcher.mock.calls.every(([, opts]) => opts.credentials === 'same-origin' && opts.cache === 'no-store')).toBe(true)
     expect(sessionStorage.getItem('owner-document-request-v1')).toBeNull()
+  })
+
+  it('accepts a long custom key, derives the bearer locally, and never sends the plaintext', async () => {
+    // Synthetic test value only; never include an actual owner password.
+    const phrase = 'Example-Only-Owner-Password!'
+    const expected = pbkdf2Sync(phrase, 'my-website:owner-access:pbkdf2:v1', 600000, 32, 'sha256').toString('hex')
+    vi.stubGlobal('crypto', webcrypto)
+    const fetcher = vi.spyOn(global, 'fetch').mockReset()
+      .mockResolvedValueOnce(rejected())
+      .mockResolvedValueOnce(ok())
+      .mockResolvedValueOnce(ok())
+    try {
+      const user = userEvent.setup()
+      render(<OwnerAccessDialog onDismiss={vi.fn()} />)
+      await user.type(await screen.findByLabelText('Access key'), phrase)
+      await user.click(screen.getByRole('button', { name: 'Unlock' }))
+      expect(await screen.findByLabelText('Authorized email')).toBeInTheDocument()
+      expect(fetcher.mock.calls[1][1].headers.Authorization).toBe('Bearer ' + expected)
+      expect(JSON.stringify(fetcher.mock.calls)).not.toContain(phrase)
+      expect(sessionStorage.getItem('owner-document-request-v1')).toBeNull()
+    } finally { vi.unstubAllGlobals() }
   })
 
   it('a valid owner session reopens only after the concealed entry is activated and closes without changing the website URL', async () => {
