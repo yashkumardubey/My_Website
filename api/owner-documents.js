@@ -36,8 +36,10 @@ export default async function handler(req, res) {
       const store = createOwnerBlobStore(secret)
       await store.replaceResume(req.body.resume)
       return res.status(200).json({ success: true, resumeSha256: resumeDigest(req.body.resume), portfolioUnchanged: true })
-    } catch {
-      return res.status(503).json({ error: 'Private replacement failed.' })
+    } catch (error) {
+      // This diagnostic is available only to the exact, expiring maintenance authorization.
+      const allowed = new Set(['read-existing', 'decrypt-existing', 'validate-portfolio', 'seal', 'conditional-write', 'read-back', 'verify'])
+      return res.status(503).json({ error: 'Private replacement failed.', stage: allowed.has(error?.stage) ? error.stage : 'configuration', reason: ['conflict', 'not-found', 'timeout', 'operation-failed'].includes(error?.reason) ? error.reason : 'unavailable' })
     }
   }
 
