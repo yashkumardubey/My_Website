@@ -5,4 +5,4 @@ const successStories = [
   // Success stories will be added here
 ];
 
-module.exports = { successStories };
+export { successStories };

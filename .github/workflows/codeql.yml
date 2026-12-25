@@ -101,6 +101,32 @@ jobs:
         exit 1
 
     - name: Perform CodeQL Analysis
+      id: analyze
       uses: github/codeql-action/analyze@v4
       with:
         category: "/language:${{matrix.language}}"
+
+    # A successful scanner run can still find vulnerabilities. Report counts
+    # from this exact scan, without logging source locations or result text.
+    - name: Report CodeQL result counts
+      env:
+        SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
+      shell: bash
+      run: |
+        python3 - <<'PYTHON'
+        import collections
+        import json
+        import os
+        import pathlib
+
+        files = sorted(pathlib.Path(os.environ["SARIF_DIR"]).glob("*.sarif"))
+        if not files:
+            raise SystemExit("CodeQL produced no SARIF files")
+        counts = collections.Counter()
+        for file in files:
+            sarif = json.loads(file.read_text(encoding="utf-8"))
+            for run in sarif["runs"]:
+                counts.update(result["ruleId"] for result in run.get("results", []))
+        print("CODEQL_RESULT_TOTAL:", sum(counts.values()))
+        print("CODEQL_RESULT_COUNTS:", json.dumps(counts, sort_keys=True))
+        PYTHON

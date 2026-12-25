@@ -1,12 +1,24 @@
 // Student Resources API Routes
-// Add these routes to your server.js
+// Optional Express router for standalone hosting.
 
-const express = require('express');
-const path = require('path');
-const { studentMaterials } = require('./data/materials');
-const { successStories } = require('./data/stories');
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { studentMaterials } from './data/materials.js';
+import { successStories } from './data/stories.js';
 
 const router = express.Router();
+const resourcesRoot = fileURLToPath(new URL('../public/downloads/resources/', import.meta.url));
+
+// Protect the router even when mounted by another Express application.
+router.use(rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again later.' },
+}));
 
 // Get all student resources
 router.get('/student-resources', (req, res) => {
@@ -57,17 +69,13 @@ router.get('/success-stories/:id', (req, res) => {
 router.get('/download/:filename', (req, res) => {
   try {
     const filename = req.params.filename;
-    const filepath = path.join(__dirname, '../public/downloads/resources', filename);
-    
-    // Security check to prevent directory traversal
-    const normalizedPath = path.normalize(filepath);
-    const basePath = path.normalize(path.join(__dirname, '../public/downloads/resources'));
-    
-    if (!normalizedPath.startsWith(basePath)) {
+    // Only a single non-hidden filename is accepted; never a path.
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9._ -]*$/.test(filename) ||
+        path.basename(filename) !== filename) {
       return res.status(403).json({ error: 'Forbidden' });
     }
-    
-    res.download(filepath, (err) => {
+
+    res.download(filename, { root: resourcesRoot, dotfiles: 'deny' }, (err) => {
       if (err) {
         if (!res.headersSent) {
           res.status(404).json({ error: 'File not found' });
@@ -81,4 +89,4 @@ router.get('/download/:filename', (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

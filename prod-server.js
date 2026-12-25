@@ -1,4 +1,5 @@
 import express from 'express';
+import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -15,8 +16,6 @@ const app = express();
 
 // Middleware
 app.use(cors());
-// Mirror Vercel's edge compression so local runs match production transfer sizes
-app.use(compression());
 // Mirror vercel.json security headers so CSP can be tested locally
 const CSP = [
   "default-src 'self'",
@@ -39,6 +38,25 @@ app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()');
   next();
 });
+// Bound expensive request handling before JSON parsing, rendering and file I/O.
+// Keep Express's default trust proxy=false: arbitrary forwarded headers cannot
+// select a new quota. A reverse proxy needs an explicitly trusted topology.
+const rateLimitOptions = {
+  windowMs: 60 * 1000,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again later.' },
+};
+app.use(rateLimit({ ...rateLimitOptions, limit: 300 }));
+app.use('/api', rateLimit({ ...rateLimitOptions, limit: 60 }));
+app.use('/api/send-email', rateLimit({
+  ...rateLimitOptions,
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+}));
+
+// Mirror Vercel's edge compression so local runs match production transfer sizes
+app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -60,8 +78,9 @@ app.get('*', (req, res) => {
 
 // Start server
 const port = process.env.PORT || 8080;
-app.listen(port, '0.0.0.0', () => {
-  console.log(`\n✓ Server running at http://0.0.0.0:${port}/`);
-  console.log(`✓ API endpoint: http://0.0.0.0:${port}/api/send-email`);
+const server = app.listen(port, '0.0.0.0', () => {
+  const boundPort = server.address().port;
+  console.log(`\n✓ Server running at http://0.0.0.0:${boundPort}/`);
+  console.log(`✓ API endpoint: http://0.0.0.0:${boundPort}/api/send-email`);
   console.log(`✓ Serving static files from: /dist`);
 });

@@ -32,7 +32,9 @@ export default function Blog() {
         .filter((item) => item && item.meta && item.meta.slug)
         .sort((a, b) => new Date(b.meta.date) - new Date(a.meta.date))
       setPosts(valid.map((item) => item.meta))
-      setLoadersBySlug(new Map(valid.map((item) => [item.meta.slug, postLoaders[item.path]])))
+      setLoadersBySlug(new Map(valid
+        .filter(({ path }) => Object.hasOwn(postLoaders, path) && typeof postLoaders[path] === 'function')
+        .map(({ meta, path }) => [meta.slug, postLoaders[path]])))
     })
     return () => {
       cancelled = true
@@ -70,8 +72,14 @@ export default function Blog() {
       setContentLoading(false)
       return undefined
     }
+    // URL hashes are user input: resolve only an actual build-time post.
+    if (!loadersBySlug.has(activePost)) {
+      setPostContent(null)
+      setContentLoading(false)
+      return undefined
+    }
     const loader = loadersBySlug.get(activePost)
-    if (!loader) {
+    if (typeof loader !== 'function') {
       setPostContent(null)
       setContentLoading(false)
       return undefined
