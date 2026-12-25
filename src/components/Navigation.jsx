@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { FiMenu, FiX, FiSun, FiMoon, FiCommand } from 'react-icons/fi'
 import { owner } from '../config/site'
 import { OPEN_COMMAND } from './CommandPalette'
@@ -6,8 +6,9 @@ import './Navigation.css'
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
 
-export default function Navigation({ isDark, setIsDark, activeSection }) {
+export default function Navigation({ isDark, setIsDark, activeSection, onOwnerAccess }) {
   const [isOpen, setIsOpen] = useState(false)
+  const logoTaps = useRef({ count: 0, started: 0 })
 
   const toggleMenu = () => setIsOpen(!isOpen)
 
@@ -24,6 +25,21 @@ export default function Navigation({ isDark, setIsDark, activeSection }) {
         element.scrollIntoView({ behavior: 'smooth' })
       }
     }, 100)
+  }
+
+  // The logo keeps its normal navigation behavior. A deliberate five-tap
+  // sequence merely reveals the access gate; it never grants authorization.
+  const handleBrandClick = event => {
+    event.preventDefault()
+    const now = Date.now()
+    const previous = logoTaps.current
+    const recent = previous.count > 0 && now - previous.started <= 5000
+    logoTaps.current = { count: recent ? previous.count + 1 : 1, started: recent ? previous.started : now }
+    if (onOwnerAccess && logoTaps.current.count >= 5) {
+      logoTaps.current = { count: 0, started: 0 }
+      setIsOpen(false)
+      onOwnerAccess()
+    } else handleNavClick('about')
   }
 
   const navItems = [
@@ -43,7 +59,7 @@ export default function Navigation({ isDark, setIsDark, activeSection }) {
     <nav className="navbar" aria-label="Main navigation">
       <div className="nav-container">
         <div className="nav-brand">
-          <a href="#" className="logo" aria-label={`Go to top - ${owner.name}`} onClick={(e) => { e.preventDefault(); handleNavClick('about'); }}>
+          <a href="#" className="logo" aria-label={`Go to top - ${owner.name}`} onClick={handleBrandClick}>
             <img
               src="/pic-400.webp"
               alt={`${owner.name} profile photo`}

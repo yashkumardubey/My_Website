@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 import { owner } from './config/site'
@@ -10,6 +10,21 @@ describe('Portfolio Website - Complete Test Suite', () => {
   it('should render the App component without crashing', () => {
     const { container } = render(<App />)
     expect(container).toBeTruthy()
+  })
+
+  it('keeps the private owner dialog out of the public page until the concealed logo gesture', async () => {
+    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: false, status: 404, json: async () => ({ error: 'Not found.' }) })
+    try {
+      render(<App />)
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.queryByText('Private documents')).not.toBeInTheDocument()
+      const logo = screen.getByRole('link', { name: `Go to top - ${owner.name}` })
+      for (let n = 0; n < 5; n++) fireEvent.click(logo)
+      expect(await screen.findByLabelText('Access key')).toBeInTheDocument()
+      expect(screen.queryByLabelText('Authorized email')).not.toBeInTheDocument()
+      expect(screen.getByRole('dialog', { name: 'Owner access' })).toBeInTheDocument()
+      expect(fetcher).toHaveBeenCalledWith('/api/owner-documents', expect.objectContaining({ credentials: 'same-origin', cache: 'no-store' }))
+    } finally { fetcher.mockRestore() }
   })
 
   // Test 2: Navigation Component

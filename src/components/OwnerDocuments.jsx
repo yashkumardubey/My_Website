@@ -6,16 +6,7 @@ import { readOwnerRequest, saveOwnerRequest } from '../owner-session'
 const countdown = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 const secondsUntil = (until, now) => Math.max(0, Math.ceil((until - now) / 1000))
 
-async function callOwner(accessKey, body) {
-  const response = await fetch('/api/owner-documents', {
-    method: 'POST',
-    cache: 'no-store',
-    headers: { 'Content-Type': 'application/json', ...(accessKey ? { Authorization: `Bearer ${accessKey}` } : {}) },
-    credentials: 'same-origin',
-    body: JSON.stringify(body),
-  })
-  return { response, result: await response.json() }
-}
+import { callOwner } from '../owner-api'
 
 export default function OwnerDocuments({ accessKey, onClose }) {
   const [authorized, setAuthorized] = useState(false)
@@ -35,8 +26,7 @@ export default function OwnerDocuments({ accessKey, onClose }) {
   const codeInput = useRef(null)
   const pending = useRef(false)
 
-  // This view is never rendered until the server proves possession of the
-  // private link. Invalid keys quietly return to the public home page.
+  // This view is never rendered until the server validates the owner session.
   useEffect(() => {
     let active = true
     if (accessKey && !/^[a-f0-9]{64}$/.test(accessKey)) { onClose(); return }
@@ -160,21 +150,21 @@ export default function OwnerDocuments({ accessKey, onClose }) {
   }
 
   if (!authorized) return openingError ? (
-    <main className="owner-portal">
+    <div className="owner-portal">
       <section className="owner-documents-panel owner-connection-error">
         <h1>Unable to open this page</h1>
         <p>Please check your connection and try again.</p>
         <button type="button" className="owner-primary" onClick={() => setOpenAttempt(n => n + 1)}>Try again</button>
-        <button type="button" className="owner-text-button" onClick={onClose}>Back to website</button>
+        <button type="button" className="owner-text-button" onClick={onClose}>Close private documents</button>
       </section>
-    </main>
+    </div>
   ) : null
 
   return (
-    <main className="owner-portal" aria-labelledby="owner-documents-heading">
+    <div className="owner-portal" aria-labelledby="owner-documents-heading">
       <div className="owner-portal-shell">
         <button type="button" className="owner-return" onClick={closePortal} disabled={busy}>
-          <FiArrowLeft aria-hidden="true" /> Back to website
+          <FiArrowLeft aria-hidden="true" /> Close private documents
         </button>
         <section className="owner-documents-panel">
           <div className="owner-portal-header">
@@ -237,9 +227,9 @@ export default function OwnerDocuments({ accessKey, onClose }) {
             {message && <p className="owner-notice" role="status">{message}</p>}
             {error && <p className="owner-error" role="alert">{error}</p>}
           </>}
-          <footer className="owner-privacy"><FiShield aria-hidden="true" /> Private link · Email verification required</footer>
+          <footer className="owner-privacy"><FiShield aria-hidden="true" /> Owner access · Email verification required</footer>
         </section>
       </div>
-    </main>
+    </div>
   )
 }

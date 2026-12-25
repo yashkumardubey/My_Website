@@ -36,6 +36,9 @@ beforeAll(() => {
     window.scrollTo = () => {}
   }
 
+  // jsdom does not implement scrolling an element into view.
+  if (!HTMLElement.prototype.scrollIntoView) HTMLElement.prototype.scrollIntoView = () => {}
+
   // jsdom has no canvas implementation — return null quietly
   if (typeof HTMLCanvasElement !== 'undefined') {
     HTMLCanvasElement.prototype.getContext = () => null

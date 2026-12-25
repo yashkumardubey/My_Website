@@ -5,7 +5,7 @@
  *  - Fonts/images: stale-while-revalidate
  */
 
-const CACHE_VERSION = 'portfolio-v4';
+const CACHE_VERSION = 'portfolio-v5';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_URL = '/';

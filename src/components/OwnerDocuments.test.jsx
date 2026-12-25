@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import OwnerDocuments from './OwnerDocuments'
-import { readPrivateEntry } from '../owner-entry'
+import { retireLegacyOwnerEntry } from '../owner-entry'
 
 const ACCESS = 'a'.repeat(64)
 const firstChallenge = 'b'.repeat(48)
@@ -124,13 +124,11 @@ describe('hidden owner download form', () => {
     } finally { fetcher.mockRestore() }
   })
 
-  it('removes the private URL fragment before mounting analytics', () => {
+  it('retires the standalone entry and removes the old secret fragment before analytics', () => {
     const history = { replaceState: vi.fn() }
-    expect(readPrivateEntry({ pathname: '/access', hash: '#' + ACCESS }, history)).toEqual({ privateVisit: true, accessKey: ACCESS })
-    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/access')
-    expect(readPrivateEntry({ pathname: '/', hash: '#about' }, history)).toEqual({ privateVisit: false, accessKey: null })
-    expect(readPrivateEntry({ pathname: '/access', hash: '' }, history)).toEqual({ privateVisit: true, accessKey: null })
-    expect(readPrivateEntry({ pathname: '/access', hash: '#invalid' }, history)).toEqual({ privateVisit: true, accessKey: null })
-    expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '/')
+    expect(retireLegacyOwnerEntry({ pathname: '/access', hash: '#' + ACCESS }, history)).toBe(true)
+    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/')
+    expect(retireLegacyOwnerEntry({ pathname: '/', hash: '#about' }, history)).toBe(false)
+    expect(retireLegacyOwnerEntry({ pathname: '/access', hash: '' }, history)).toBe(true)
   })
 })

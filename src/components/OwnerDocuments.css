@@ -85,3 +85,34 @@
 .owner-connection-error { width: min(100%, 490px); display: grid; gap: 14px; }
 .owner-connection-error h1 { font: 700 23px/1.3 Arial, Helvetica, sans-serif; }
 .owner-connection-error p { color: var(--owner-muted); }
+
+/* The private controls live in a modal on the existing public website. */
+.owner-access-dialog {
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  margin: auto;
+  width: min(calc(100vw - 28px), 490px);
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  background: #fff;
+  color: #182335;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .24);
+}
+.owner-access-dialog::backdrop { background: rgba(11, 21, 37, .64); }
+.owner-access-dialog .owner-portal { min-height: 0; background: #fff; padding: 0; display: block; }
+.owner-access-dialog .owner-portal-shell { width: 100%; }
+.owner-access-dialog .owner-documents-panel { border: 0; box-shadow: none; border-radius: 0; }
+.owner-access-dialog .owner-return { margin: 13px 24px 0; }
+.owner-gate .owner-portal-header { align-items: flex-start; }
+.owner-gate .owner-portal-header > div:nth-child(2) { flex: 1; min-width: 0; }
+.owner-gate-dismiss {
+  flex: 0 0 32px; width: 32px; height: 32px; border: 0; border-radius: 8px;
+  color: #465468; background: #f3f5f8; display: grid; place-items: center;
+  cursor: pointer; font-size: 20px;
+}
+.owner-form input.owner-key-input { padding: 10px 12px; }
+@media (max-width: 360px) {
+  .owner-access-dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); }
+}

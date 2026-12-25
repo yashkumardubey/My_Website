@@ -20,7 +20,7 @@ const Collaboration = lazy(() => import('./components/Collaboration'))
 const Contact = lazy(() => import('./components/Contact'))
 const Blog = lazy(() => import('./components/Blog'))
 const Footer = lazy(() => import('./components/Footer'))
-const OwnerDocuments = lazy(() => import('./components/OwnerDocuments'))
+const OwnerAccessDialog = lazy(() => import('./components/OwnerAccessDialog'))
 
 const SectionFallback = ({ label }) => (
   <div className="section-loading" role="status" aria-live="polite">
@@ -28,7 +28,7 @@ const SectionFallback = ({ label }) => (
   </div>
 )
 
-function AppInner() {
+function AppInner({ onOwnerAccess }) {
   const { isDark, setIsDark } = useTheme()
   const [activeSection, setActiveSection] = useState('about')
 
@@ -113,7 +113,7 @@ function AppInner() {
     <div className={`app ${isDark ? 'dark' : 'light'}`}>
       <ScrollProgress />
       <a href="#main-content" className="skip-to-content">Skip to main content</a>
-      <Navigation isDark={isDark} setIsDark={setIsDark} activeSection={activeSection} />
+      <Navigation isDark={isDark} setIsDark={setIsDark} activeSection={activeSection} onOwnerAccess={onOwnerAccess} />
       <main id="main-content" className="full-scroll-view" tabIndex={-1} aria-label="Main content">
         <section id="about" aria-label="About"><Hero /></section>
         <section id="experience" aria-label="Experience">
@@ -173,17 +173,14 @@ function AppInner() {
   )
 }
 
-export default function App({ initialOwnerKey = null, initialPrivateVisit = false }) {
-  const [ownerKey, setOwnerKey] = useState(initialOwnerKey)
-  const [privateView, setPrivateView] = useState(initialPrivateVisit || Boolean(initialOwnerKey))
-  const closeOwner = React.useCallback(() => {
-    setOwnerKey(null)
-    setPrivateView(false)
-    if (/^\/access\/?$/.test(window.location.pathname)) history.replaceState(null, '', '/')
-  }, [])
+export default function App() {
+  const [ownerDialogOpen, setOwnerDialogOpen] = useState(false)
+  const openOwner = React.useCallback(() => setOwnerDialogOpen(true), [])
+  const closeOwner = React.useCallback(() => setOwnerDialogOpen(false), [])
   return (
     <ThemeProvider>
-      {privateView ? <Suspense fallback={null}><OwnerDocuments accessKey={ownerKey} onClose={closeOwner} /></Suspense> : <AppInner />}
+      <AppInner onOwnerAccess={openOwner} />
+      {ownerDialogOpen && <Suspense fallback={null}><OwnerAccessDialog onDismiss={closeOwner} /></Suspense>}
     </ThemeProvider>
   )
 }
