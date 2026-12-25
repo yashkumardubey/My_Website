@@ -4,6 +4,9 @@ import App from './App.jsx'
 import Analytics from './components/Analytics'
 import PWARegister from './components/PWARegister'
 import './index.css'
+import { readPrivateEntry } from './owner-entry'
+
+const { privateVisit, accessKey } = readPrivateEntry(window.location, window.history)
 
 // Vercel's /_vercel/* endpoints only exist when served by Vercel —
 // skip them locally so the console stays clean (404 -> HTML fallback errors).
@@ -18,9 +21,9 @@ const SpeedInsights = lazy(() =>
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
-    <Analytics />
-    {!isLocalHost && (
+    <App initialOwnerKey={accessKey} />
+    {!privateVisit && <Analytics />}
+    {!privateVisit && !isLocalHost && (
       <Suspense fallback={null}>
         <VercelAnalytics />
         <SpeedInsights />

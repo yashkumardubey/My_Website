@@ -1,48 +1,92 @@
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import OwnerDocuments from './OwnerDocuments'
+import { readPrivateEntry } from '../owner-entry'
 
-describe('owner download form', () => {
-  it('requires OTP verification and requests delivery without a direct PDF link', async () => {
+const ACCESS = 'a'.repeat(64)
+const firstChallenge = 'b'.repeat(48)
+const reply = (result, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => result })
+const opened = () => reply({ success: true })
+
+describe('hidden owner download form', () => {
+  it('requires private key and OTP verification, then emails instead of linking PDFs', async () => {
     const user = userEvent.setup()
     const fetcher = vi.spyOn(global, 'fetch')
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true, challengeId: 'a'.repeat(48) }) })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true }) })
+      .mockResolvedValueOnce(opened())
+      .mockResolvedValueOnce(reply({ success: true, challengeId: firstChallenge, reference: 'BBBBBB', resendAfter: 60, expiresIn: 600 }))
+      .mockResolvedValueOnce(reply({ success: true }))
     try {
-      render(<OwnerDocuments />)
-      await user.click(screen.getByRole('button', { name: /download résumé/i }))
-      await user.type(screen.getByLabelText(/authorized email/i), 'owner@example.com')
+      render(<OwnerDocuments accessKey={ACCESS} onClose={vi.fn()} />)
+      await user.type(await screen.findByLabelText(/authorized email/i), 'owner@example.com')
       await user.selectOptions(screen.getByLabelText('Document'), 'portfolio')
       await user.click(screen.getByRole('button', { name: /send verification code/i }))
       const code = await screen.findByLabelText(/verification code/i)
+      expect(code).toHaveAttribute('type', 'password')
       expect(screen.getByLabelText(/authorized email/i)).toBeDisabled()
+      expect(screen.getByText('BBBBBB')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /resend in/i })).toBeDisabled()
       await user.type(code, '12345678')
       await user.click(screen.getByRole('button', { name: /verify & email/i }))
       expect(await screen.findByText(/sent to your verified email/i)).toBeInTheDocument()
-      expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ action: 'request', email: 'owner@example.com', document: 'portfolio' })
-      expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: 'verify', email: 'owner@example.com', document: 'portfolio', challengeId: 'a'.repeat(48), code: '12345678' })
+      expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ action: 'open' })
+      expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: 'request', email: 'owner@example.com', document: 'portfolio' })
+      expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ action: 'verify', email: 'owner@example.com', document: 'portfolio', challengeId: firstChallenge, code: '12345678' })
+      expect(fetcher.mock.calls.every(([, opts]) => opts.headers.Authorization === 'Bearer ' + ACCESS && opts.cache === 'no-store')).toBe(true)
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    } finally {
-      fetcher.mockRestore()
-    }
+    } finally { fetcher.mockRestore() }
+  })
+
+  it('silently closes for an invalid private key without rendering the owner form', async () => {
+    const onClose = vi.fn()
+    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValueOnce(reply({ error: 'Not found.' }, 404))
+    try {
+      render(<OwnerDocuments accessKey={ACCESS} onClose={onClose} />)
+      await waitFor(() => expect(onClose).toHaveBeenCalled())
+      expect(screen.queryByText('Private documents')).not.toBeInTheDocument()
+      expect(screen.queryByLabelText(/authorized email/i)).not.toBeInTheDocument()
+    } finally { fetcher.mockRestore() }
   })
 
   it('shows an authorization error without entering the code step', async () => {
     const user = userEvent.setup()
-    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: false, json: async () => ({ error: 'Restricted to authorized owner accounts.' }),
-    })
+    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValueOnce(opened())
+      .mockResolvedValueOnce(reply({ error: 'Restricted to authorized owner accounts.' }, 403))
     try {
-      render(<OwnerDocuments />)
-      await user.click(screen.getByRole('button', { name: /download résumé/i }))
-      await user.type(screen.getByLabelText(/authorized email/i), 'visitor@example.com')
+      render(<OwnerDocuments accessKey={ACCESS} onClose={vi.fn()} />)
+      await user.type(await screen.findByLabelText(/authorized email/i), 'visitor@example.com')
       await user.click(screen.getByRole('button', { name: /send verification code/i }))
       expect(await screen.findByRole('alert')).toHaveTextContent(/restricted/i)
       expect(screen.queryByLabelText(/verification code/i)).not.toBeInTheDocument()
-    } finally {
-      fetcher.mockRestore()
-    }
+    } finally { fetcher.mockRestore() }
+  })
+
+  it('resends without asking for the email again and preserves the current challenge if cooldown blocks it', async () => {
+    const user = userEvent.setup()
+    const fetcher = vi.spyOn(global, 'fetch').mockResolvedValueOnce(opened())
+      .mockResolvedValueOnce(reply({ success: true, challengeId: firstChallenge, reference: 'BBBBBB', resendAfter: 1, expiresIn: 600 }))
+      .mockResolvedValueOnce(reply({ error: 'Please wait before requesting another code.', retryAfter: 60 }, 429))
+    try {
+      render(<OwnerDocuments accessKey={ACCESS} onClose={vi.fn()} />)
+      await user.type(await screen.findByLabelText(/authorized email/i), 'owner@example.com')
+      await user.click(screen.getByRole('button', { name: /send verification code/i }))
+      await user.type(await screen.findByLabelText(/verification code/i), '12345678')
+      const resend = await screen.findByRole('button', { name: /^resend code$/i }, { timeout: 3500 })
+      await user.click(resend)
+      expect(await screen.findByRole('alert')).toHaveTextContent(/please wait/i)
+      expect(screen.getByText('BBBBBB')).toBeInTheDocument()
+      expect(screen.getByLabelText(/verification code/i)).toHaveValue('12345678')
+      expect(screen.getByRole('button', { name: /resend in/i })).toBeDisabled()
+      expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ action: 'request', email: 'owner@example.com', document: 'both' })
+    } finally { fetcher.mockRestore() }
+  }, 10000)
+
+  it('removes the private URL fragment before mounting analytics', () => {
+    const history = { replaceState: vi.fn() }
+    expect(readPrivateEntry({ pathname: '/access', hash: '#' + ACCESS }, history)).toEqual({ privateVisit: true, accessKey: ACCESS })
+    expect(history.replaceState).toHaveBeenCalledWith(null, '', '/')
+    expect(readPrivateEntry({ pathname: '/', hash: '#about' }, history)).toEqual({ privateVisit: false, accessKey: null })
+    expect(readPrivateEntry({ pathname: '/access', hash: '#invalid' }, history)).toEqual({ privateVisit: true, accessKey: null })
   })
 })

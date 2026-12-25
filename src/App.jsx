@@ -20,6 +20,7 @@ const Collaboration = lazy(() => import('./components/Collaboration'))
 const Contact = lazy(() => import('./components/Contact'))
 const Blog = lazy(() => import('./components/Blog'))
 const Footer = lazy(() => import('./components/Footer'))
+const OwnerDocuments = lazy(() => import('./components/OwnerDocuments'))
 
 const SectionFallback = ({ label }) => (
   <div className="section-loading" role="status" aria-live="polite">
@@ -172,10 +173,12 @@ function AppInner() {
   )
 }
 
-export default function App() {
+export default function App({ initialOwnerKey = null }) {
+  const [ownerKey, setOwnerKey] = useState(initialOwnerKey)
+  const closeOwner = React.useCallback(() => setOwnerKey(null), [])
   return (
     <ThemeProvider>
-      <AppInner />
+      {ownerKey ? <Suspense fallback={null}><OwnerDocuments accessKey={ownerKey} onClose={closeOwner} /></Suspense> : <AppInner />}
     </ThemeProvider>
   )
 }

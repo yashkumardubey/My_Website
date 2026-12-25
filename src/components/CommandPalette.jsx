@@ -13,14 +13,12 @@ import {
   FiMoon,
   FiSun,
   FiCopy,
-  FiFileText,
   FiGithub,
   FiLinkedin,
 } from 'react-icons/fi'
 import { owner, socials } from '../config/site'
 import { useTheme } from '../context/ThemeContext'
 import './CommandPalette.css'
-import { openOwnerDocuments } from './OwnerDocuments'
 
 // Open-event so any component (e.g. the nav trigger) can request the palette
 // without prop drilling: window.dispatchEvent(new CustomEvent('cmd-palette:open'))
@@ -96,11 +94,6 @@ export default function CommandPalette() {
     }
   }, [flash])
 
-  const downloadResume = useCallback(() => {
-    close()
-    openOwnerDocuments()
-  }, [close])
-
   const openExternal = useCallback(
     (url) => {
       close()
@@ -142,15 +135,6 @@ export default function CommandPalette() {
         run: copyEmail,
       },
       {
-        id: 'resume',
-        group: 'Actions',
-        hint: 'PDF',
-        icon: FiFileText,
-        label: 'Private résumé / portfolio downloads',
-        kw: 'cv resume portfolio pdf download otp',
-        run: downloadResume,
-      },
-      {
         id: 'github',
         group: 'Links',
         hint: 'External',
@@ -181,7 +165,7 @@ export default function CommandPalette() {
         },
       },
     ],
-    [isDark, setIsDark, close, jumpTo, copyEmail, downloadResume, openExternal]
+    [isDark, setIsDark, close, jumpTo, copyEmail, openExternal]
   )
 
   const results = useMemo(() => {

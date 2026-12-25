@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { FiMenu, FiX, FiSun, FiMoon, FiCommand } from 'react-icons/fi'
 import { owner } from '../config/site'
 import { OPEN_COMMAND } from './CommandPalette'
-import { openOwnerDocuments } from './OwnerDocuments'
 import './Navigation.css'
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent)
@@ -55,7 +54,7 @@ export default function Navigation({ isDark, setIsDark, activeSection }) {
               decoding="async"
             />
           </a>
-          <button type="button" className="brand-text" onClick={openOwnerDocuments} title="Open private downloads">{owner.name}</button>
+          <span className="brand-text">{owner.name}</span>
         </div>
 
         <div className={`nav-menu ${isOpen ? 'active' : ''}`} id="nav-menu">
