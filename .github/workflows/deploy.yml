@@ -5,6 +5,10 @@ name: Build and Deploy to Vercel
 on:
   workflow_dispatch:
 
+# Vercel authentication uses its dedicated deployment token, not GitHub write access.
+permissions:
+  contents: read
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -13,6 +17,8 @@ jobs:
       # Step 1: Checkout code
       - name: Checkout code
         uses: actions/checkout@v3
+        with:
+          persist-credentials: false
 
       # Step 2: Setup Node.js
       - name: Setup Node.js
@@ -23,7 +29,7 @@ jobs:
 
       # Step 3: Install dependencies
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       # Step 3.1: Audit dependencies for vulnerabilities
       - name: Audit dependencies
@@ -32,16 +38,10 @@ jobs:
       # Step 4: Run tests
       - name: Run tests
         run: npm test
-        env:
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
 
       # Step 5: Build project
       - name: Build project
         run: npm run build
-        env:
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
 
       # Step 6: Deploy to Vercel
       - name: Deploy to Vercel (Production)
