@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import { createOwnerBlobStore } from '../lib/owner-blob-store.js'
 import { readOwnerMailConfig, classifyOwnerMailFailure } from '../lib/owner-mail-config.js'
 import { createOwnerDocumentsHandler, readOwnerConfig } from '../lib/owner-documents.js'
+import { authorizeResumeReplacement, resumeDigest } from '../lib/owner-resume-update.js'
 import { hasOwnerPortalAccess, hasOwnerLinkKey, createOwnerSessionCookie, clearOwnerSessionCookie } from '../lib/owner-portal-access.js'
 
 export default async function handler(req, res) {
@@ -23,6 +24,21 @@ export default async function handler(req, res) {
   if (req.body?.action === 'close') {
     res.setHeader('Set-Cookie', clearOwnerSessionCookie())
     return res.status(200).json({ success: true })
+  }
+
+  // Temporary scoped maintenance operation; requires the owner bearer AND
+  // an expiring secret bound to the exact replacement PDF. Never emails or
+  // discloses the existing documents.
+  if (req.body?.action === 'replace-resume') {
+    if (!authorizeResumeReplacement(req)) return res.status(404).json({ error: 'Not found.' })
+    try {
+      const { secret } = readOwnerConfig()
+      const store = createOwnerBlobStore(secret)
+      await store.replaceResume(req.body.resume)
+      return res.status(200).json({ success: true, resumeSha256: resumeDigest(req.body.resume), portfolioUnchanged: true })
+    } catch {
+      return res.status(503).json({ error: 'Private replacement failed.' })
+    }
   }
 
   try {
