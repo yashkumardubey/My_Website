@@ -22,6 +22,9 @@ describe('hidden owner download form', () => {
     try {
       render(<OwnerDocuments accessKey={ACCESS} onClose={vi.fn()} />)
       await user.type(await screen.findByLabelText(/authorized email/i), 'owner@example.com')
+      expect(screen.getByRole('option', { name: 'Resume and portfolio' })).toHaveValue('both')
+      expect(screen.getByRole('option', { name: 'Resume (PDF)' })).toHaveValue('resume')
+      expect(screen.getByRole('option', { name: 'Project portfolio (PDF)' })).toHaveValue('portfolio')
       await user.selectOptions(screen.getByLabelText('Document'), 'portfolio')
       await user.click(screen.getByRole('button', { name: /send verification code/i }))
       const code = await screen.findByLabelText(/verification code/i)

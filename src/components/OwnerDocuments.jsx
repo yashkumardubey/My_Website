@@ -187,8 +187,8 @@ export default function OwnerDocuments({ accessKey, onClose }) {
                 <label htmlFor="owner-document-selection">Document</label>
                 <div className="owner-input-wrap"><FiFileText aria-hidden="true" />
                   <select id="owner-document-selection" value={document} disabled={busy || Boolean(challenge)} onChange={e => setDocument(e.target.value)}>
-                    <option value="both">Résumé &amp; project portfolio</option>
-                    <option value="resume">Résumé (PDF)</option>
+                    <option value="both">Resume and portfolio</option>
+                    <option value="resume">Resume (PDF)</option>
                     <option value="portfolio">Project portfolio (PDF)</option>
                   </select>
                 </div>
