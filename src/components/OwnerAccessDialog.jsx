@@ -61,7 +61,8 @@ export default function OwnerAccessDialog({ onDismiss }) {
         setPhase('authorized')
       } else {
         setKey('')
-        setError(response.status === 404 ? 'Incorrect access key.' : 'Unable to connect. Try again.')
+        setError(response.status === 429 ? 'Too many attempts. Please wait before trying again.' :
+          response.status === 404 ? 'Incorrect access key.' : 'Unable to connect. Try again.')
         field.current?.focus()
       }
     } catch {
