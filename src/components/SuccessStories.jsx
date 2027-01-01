@@ -1,15 +1,14 @@
 import React, { useState } from 'react'
-import { FiChevronLeft, FiChevronRight, FiStar, FiGithub, FiExternalLink, FiUsers, FiServer, FiMapPin } from 'react-icons/fi'
+import { FiChevronLeft, FiChevronRight, FiStar, FiGithub, FiUsers, FiServer, FiMapPin } from 'react-icons/fi'
 import CountUp from './CountUp'
-import { owner, org } from '../config/site'
+import { personalProjects } from '../config/site'
 import './SuccessStories.css'
 
-// VY-Groups company + product showcase
-const vyCompany = {
-  name: org.name,
-  tagline: `Technology company founded & led by ${owner.name}`,
-  description:
-    'VY-Groups builds scalable software, cloud, automation and AI-driven solutions — along with tools that simplify business and IT operations. From enterprise HR platforms to infrastructure patch management, every product is designed, deployed and maintained end-to-end.',
+// Personal software and infrastructure project showcase
+const projectShowcase = {
+  name: personalProjects.name,
+  tagline: 'Independent development and hands-on engineering',
+  description: personalProjects.description,
   areas: [
     'Software Development',
     'DevOps & Automation',
@@ -20,8 +19,7 @@ const vyCompany = {
     'IT Operations',
     'Business Management Tools',
   ],
-  github: org.github,
-  website: org.url,
+  github: personalProjects.github,
 }
 
 const products = [
@@ -90,39 +88,30 @@ export default function SuccessStories() {
   return (
     <section className="success-stories" id="success-stories">
       <div className="container">
-        <h2 className="section-title">Success Stories</h2>
+        <h2 className="section-title">Project Highlights</h2>
         <p className="section-subtitle">
-          From founding VY-Groups to shipping enterprise products — the journey so far
+          Technical highlights, experiments and milestones from my personal projects.
         </p>
 
-        {/* Company Spotlight */}
+        {/* Personal project spotlight */}
         <article className="vy-spotlight">
           <div className="vy-spotlight-main">
-            <span className="vy-badge">Founder-Led Technology Company</span>
-            <h3 className="vy-name">{vyCompany.name}</h3>
-            <p className="vy-tagline">{vyCompany.tagline}</p>
-            <p className="vy-description">{vyCompany.description}</p>
+            <h3 className="vy-name">{projectShowcase.name}</h3>
+            <p className="vy-tagline">{projectShowcase.tagline}</p>
+            <p className="vy-description">{projectShowcase.description}</p>
             <div className="vy-links">
               <a
                 className="vy-link-btn"
-                href={vyCompany.github}
+                href={projectShowcase.github}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <FiGithub size={16} aria-hidden="true" /> GitHub Organization
-              </a>
-              <a
-                className="vy-link-btn vy-link-secondary"
-                href={vyCompany.website}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <FiExternalLink size={16} aria-hidden="true" /> vygroups.co.in
+                <FiGithub size={16} aria-hidden="true" /> Browse personal projects on GitHub
               </a>
             </div>
           </div>
-          <div className="vy-areas" aria-label="Areas VY-Groups works in">
-            {vyCompany.areas.map((area) => (
+          <div className="vy-areas" aria-label="Personal project areas">
+            {projectShowcase.areas.map((area) => (
               <span className="vy-area-chip" key={area}>
                 {area}
               </span>
@@ -242,7 +231,7 @@ export default function SuccessStories() {
             <h3>PatchOps will be available soon</h3>
             <p>
               PatchMaster's next evolution — a unified patch operations tool. Plus more
-              VY-Groups tools (PAM, DAM) on the way. Success stories will be shared here.
+              personal tools (PAM, DAM) in development. Project updates will be shared here.
               Stay tuned!
             </p>
           </div>

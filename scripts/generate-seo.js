@@ -31,15 +31,15 @@ const sectionMeta = {
   },
   projects: {
     title: pageTitle('Projects'),
-    description: 'Featured DevOps and Cloud projects: CI/CD pipelines, Kubernetes clusters, Infrastructure as Code, Monitoring solutions.',
+    description: 'Featured personal DevOps and Cloud projects: CI/CD pipelines, Kubernetes clusters, Infrastructure as Code, Monitoring solutions.',
   },
   resources: {
     title: pageTitle('Student Resources'),
     description: 'Free downloadable learning materials for DevOps, Linux, Docker, Azure, Ansible, Networking, and DSA.',
   },
   'success-stories': {
-    title: pageTitle('Success Stories'),
-    description: 'Success stories and testimonials from students and professionals.',
+    title: pageTitle('Project Highlights'),
+    description: 'Technical highlights and milestones from personal software and infrastructure projects.',
   },
   collaboration: {
     title: pageTitle('Collaborate'),

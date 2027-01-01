@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
-import { owner } from './config/site'
+import { owner, personalProjects } from './config/site'
 
 describe('Portfolio Website - Complete Test Suite', () => {
   
@@ -158,12 +158,21 @@ describe('Portfolio Website - Complete Test Suite', () => {
     })
   })
 
-  // Test 11: Success Stories Section
-  describe('Success Stories', () => {
-    it('should render success stories section', () => {
+  // Test 11: Personal project presentation
+  describe('Project Highlights', () => {
+    it('keeps employment distinct from personal projects without company or founder claims', async () => {
       render(<App />)
-      const storyElements = screen.queryAllByText(/stor/i)
-      expect(storyElements.length).toBeGreaterThan(0)
+      const experience = (await screen.findByRole('heading', { name: 'Experience', exact: true })).closest('section')
+      expect(within(experience).getAllByRole('heading', { level: 3 })).toHaveLength(3)
+      expect(within(experience).getByText(/Speed Sign Technologies/)).toBeInTheDocument()
+      expect(within(experience).queryByText(/VY-Groups|Founder/)).not.toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Featured Personal Projects' })).toBeInTheDocument()
+      const highlights = (await screen.findByRole('heading', { name: 'Project Highlights', exact: true })).closest('section')
+      expect(within(highlights).getByRole('link', { name: 'Browse personal projects on GitHub' })).toHaveAttribute('href', personalProjects.github)
+      expect(within(highlights).getByRole('heading', { name: 'PatchMaster Enterprise' })).toBeInTheDocument()
+      const footer = await screen.findByRole('contentinfo')
+      expect(within(footer).getByRole('link', { name: 'Personal Projects on GitHub' })).toHaveAttribute('href', personalProjects.github)
+      expect(screen.queryAllByText(/Founder|technology company|founding VY-Groups/i)).toHaveLength(0)
     })
   })
 

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { site, owner, socials, org, absUrl, pageTitle } from '../config/site';
+import { site, owner, socials, absUrl, pageTitle } from '../config/site';
 
 const SITE_URL = site.url;
 const DEFAULT_TITLE = site.title;
@@ -25,7 +25,7 @@ const sectionMeta = {
   },
   projects: {
     title: pageTitle('Projects'),
-    description: 'Featured DevOps and Cloud projects: CI/CD pipelines, Kubernetes clusters, Infrastructure as Code, Monitoring solutions, Automation scripts.',
+    description: 'Featured personal DevOps and Cloud projects: CI/CD pipelines, Kubernetes clusters, Infrastructure as Code, Monitoring solutions, Automation scripts.',
   },
   blog: {
     title: pageTitle('Blog'),
@@ -36,8 +36,8 @@ const sectionMeta = {
     description: 'Free downloadable learning materials for DevOps, Linux, Docker, Azure, Ansible, Networking, and DSA. Curated resources for students and professionals.',
   },
   'success-stories': {
-    title: pageTitle('Success Stories'),
-    description: 'Success stories and testimonials from students and professionals who benefited from the learning resources and mentorship.',
+    title: pageTitle('Project Highlights'),
+    description: 'Technical highlights and milestones from independent personal software and infrastructure projects.',
   },
   collaboration: {
     title: pageTitle('Collaborate'),
@@ -87,15 +87,9 @@ function updateStructuredData(section) {
     image: DEFAULT_IMAGE,
     sameAs: [
       socials.github,
-      org.github,
       socials.linkedin,
     ],
     jobTitle: owner.role,
-    founder: {
-      '@type': 'Organization',
-      name: org.name,
-      url: org.url,
-    },
     worksFor: {
       '@type': 'Organization',
       name: owner.worksFor,

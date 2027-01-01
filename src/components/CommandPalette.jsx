@@ -26,13 +26,13 @@ export const OPEN_COMMAND = 'cmd-palette:open'
 
 const SECTION_ITEMS = [
   { id: 'about', label: 'About', kw: 'home intro profile', icon: FiHome },
-  { id: 'experience', label: 'Experience', kw: 'work jobs timeline vy-groups', icon: FiTrendingUp },
+  { id: 'experience', label: 'Experience', kw: 'work jobs career timeline', icon: FiTrendingUp },
   { id: 'skills', label: 'Skills', kw: 'tech stack aws kubernetes docker terraform', icon: FiStar },
   { id: 'certifications', label: 'Certifications', kw: 'certificates aws redhat udemy', icon: FiAward },
-  { id: 'projects', label: 'Projects', kw: 'portfolio work patchmaster hrms', icon: FiBox },
+  { id: 'projects', label: 'Projects', kw: 'personal portfolio vy-groups patchmaster hrms', icon: FiBox },
   { id: 'blog', label: 'Blog', kw: 'articles posts writing', icon: FiRss },
   { id: 'resources', label: 'Student Resources', kw: 'materials downloads learning', icon: FiBookOpen },
-  { id: 'success-stories', label: 'Success Stories', kw: 'patchops coming soon', icon: FiUsers },
+  { id: 'success-stories', label: 'Project Highlights', kw: 'personal projects patchops coming soon', icon: FiUsers },
   { id: 'collaboration', label: 'Collaborate', kw: 'hire freelance consulting partnership', icon: FiHeart },
   { id: 'contact', label: 'Contact', kw: 'email message reach get in touch', icon: FiMail },
 ]

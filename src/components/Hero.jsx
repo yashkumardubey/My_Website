@@ -5,7 +5,7 @@ import ParticleBackground from './ParticleBackground'
 import ScrollReveal from './ScrollReveal'
 import CountUp from './CountUp'
 import { getExperience } from '../utils/experience'
-import { owner, socials, org } from '../config/site'
+import { owner, socials, personalProjects } from '../config/site'
 
 export default function Hero() {
   const experience = getExperience()
@@ -87,7 +87,7 @@ export default function Hero() {
                 <a href={socials.linkedin} aria-label="LinkedIn" className="social-link" target="_blank" rel="noopener noreferrer">
                   <FiLinkedin size={20} />
                 </a>
-                <a href={org.github} aria-label={`${org.name} GitHub organization`} className="social-link" target="_blank" rel="noopener noreferrer">
+                <a href={personalProjects.github} aria-label="Personal projects on GitHub" className="social-link" target="_blank" rel="noopener noreferrer">
                   <FiGlobe size={20} />
                 </a>
                 <button 

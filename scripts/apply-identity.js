@@ -9,7 +9,7 @@
  * Identity regions in index.html are delimited by comments:
  *   <!-- identity:preload:start/end -->   photo preload
  *   <!-- identity:meta:start/end -->      <title> + meta/OG/Twitter tags
- *   <!-- identity:jsonld:start/end -->    Person + Organization JSON-LD
+ *   <!-- identity:jsonld:start/end -->    Person JSON-LD
  *
  * sitemap.xml and robots.txt are NOT handled here — scripts/generate-seo.js
  * regenerates them from the same config on every build.
@@ -21,7 +21,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import config from '../site.config.js';
 
-const { site, owner, socials, org, colors } = config;
+const { site, owner, socials, colors } = config;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
@@ -80,36 +80,14 @@ function personJsonLd() {
     name: owner.name,
     url: `${site.url}/`,
     image: `${site.url}${owner.photo}`,
-    sameAs: [socials.github, org.github, socials.linkedin],
+    sameAs: [socials.github, socials.linkedin],
     jobTitle: owner.role,
-    founder: {
-      '@type': 'Organization',
-      name: org.name,
-      url: org.url,
-      sameAs: [org.github],
-    },
     worksFor: {
       '@type': 'Organization',
       name: owner.worksFor,
     },
     knowsAbout: owner.knowsAbout,
     description: owner.bio,
-  };
-}
-
-function orgJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: org.name,
-    url: org.url,
-    description: org.description,
-    founder: {
-      '@type': 'Person',
-      name: owner.name,
-      url: `${site.url}/`,
-    },
-    sameAs: [org.github],
   };
 }
 
@@ -124,10 +102,6 @@ function buildJsonLdBlock() {
     '    <!-- Structured Data (JSON-LD) -->',
     '    <script type="application/ld+json" id="structured-data">',
     indentJson(personJsonLd()),
-    '    </script>',
-    '',
-    '    <script type="application/ld+json">',
-    indentJson(orgJsonLd()),
     '    </script>',
   ].join('\n');
 }

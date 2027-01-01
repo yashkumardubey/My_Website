@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { FiClock } from 'react-icons/fi'
-import { owner, org } from '../config/site'
+import { owner, personalProjects } from '../config/site'
 import './Footer.css'
 
 const formatTime = () =>
@@ -33,11 +33,8 @@ export default function Footer() {
               {time} IST
             </p>
             <div className="footer-links">
-              <a href={org.github} target="_blank" rel="noopener noreferrer">
-                Founder of {org.name}
-              </a>
-              <a href={org.url} target="_blank" rel="noopener noreferrer">
-                {org.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              <a href={personalProjects.github} target="_blank" rel="noopener noreferrer">
+                Personal Projects on GitHub
               </a>
             </div>
           </div>

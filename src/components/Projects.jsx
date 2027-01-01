@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { FiGithub, FiExternalLink } from 'react-icons/fi'
 import TechInfo from './TechInfo'
 import CountUp from './CountUp'
-import { site } from '../config/site'
+import { site, personalProjects } from '../config/site'
 import './Projects.css'
 
 const FILTERS = ['All', 'DevOps & Automation', 'Enterprise Apps', 'Web Apps']
@@ -44,10 +44,10 @@ export default function Projects() {
     },
     {
       title: 'PatchOps Tool',
-      description: 'The next evolution of PatchMaster — a unified patch operations platform, currently in development at VY-Groups. Launching soon.',
+      description: 'The next evolution of PatchMaster — a unified patch operations platform, one of my personal infrastructure automation projects, currently in development.',
       tech: ['DevOps', 'Automation', 'Python', 'Patch Management'],
       github: 'https://github.com/VY-Groups/patchmaster',
-      link: 'https://github.com/VY-Groups',
+      link: personalProjects.github,
       status: 'In Dev',
       statusKind: 'dev',
       category: 'DevOps & Automation'
@@ -66,7 +66,7 @@ export default function Projects() {
     <>
       <section className="projects" id="projects">
         <div className="container">
-          <h2 className="section-title">Featured Projects</h2>
+          <h2 className="section-title">Featured Personal Projects</h2>
 
           <div className="projects-kpis" aria-label="Project metrics">
             <div className="kpi-item">
@@ -75,11 +75,11 @@ export default function Projects() {
             </div>
             <div className="kpi-item">
               <span className="kpi-number"><CountUp value="150+" /></span>
-              <span className="kpi-label">Peak Concurrent Users</span>
+              <span className="kpi-label">Concurrent Users Tested</span>
             </div>
             <div className="kpi-item">
               <span className="kpi-number"><CountUp value="10+" /></span>
-              <span className="kpi-label">Projects Shipped</span>
+              <span className="kpi-label">Projects Developed</span>
             </div>
             <div className="kpi-item">
               <span className="kpi-number">24/7</span>

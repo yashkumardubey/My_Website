@@ -50,7 +50,7 @@ export default function Navigation({ isDark, setIsDark, activeSection, onOwnerAc
     { id: 'projects', label: 'Projects' },
     { id: 'blog', label: 'Blog' },
     { id: 'resources', label: 'Resources' },
-    { id: 'success-stories', label: 'Success Stories' },
+    { id: 'success-stories', label: 'Project Highlights' },
     { id: 'collaboration', label: 'Collaborate' },
     { id: 'contact', label: 'Contact' }
   ]

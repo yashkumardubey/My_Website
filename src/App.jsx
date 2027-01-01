@@ -146,8 +146,8 @@ function AppInner({ onOwnerAccess }) {
             <StudentResources />
           </Suspense>
         </section>
-        <section id="success-stories" aria-label="Success Stories">
-          <Suspense fallback={<SectionFallback label="success stories" />}>
+        <section id="success-stories" aria-label="Project Highlights">
+          <Suspense fallback={<SectionFallback label="project highlights" />}>
             <SuccessStories />
           </Suspense>
         </section>

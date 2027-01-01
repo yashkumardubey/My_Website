@@ -8,11 +8,9 @@
  *   - scripts/check-identity.js  audits for leftover identity strings
  *   - api/*.js                   transactional email templates
  *
- * FUTURE — when this site becomes the official VY-Groups company page:
- *   1. Edit the values below (see docs/VYGROUPS_MIGRATION.md for the field map)
- *   2. Run:  node scripts/apply-identity.js     (syncs index.html + manifest)
- *   3. Build (regenerates sitemap/robots from this config automatically)
- *   4. Audit leftovers:  node scripts/check-identity.js "<old values...>"
+ * This site is Yash Kumar Dubey's personal professional portfolio.
+ * VY-Groups is a GitHub namespace for personal projects, not an employer or
+ * company identity. Sync identity changes with scripts/apply-identity.js.
  * ---------------------------------------------------------------------------
  */
 
@@ -68,12 +66,11 @@ export const socials = {
   linkedin: 'https://www.linkedin.com/in/yash-kumar-dubey-4b4926253',
 };
 
-export const org = {
-  name: 'VY-Groups',
-  url: 'https://vygroups.co.in/',
+export const personalProjects = {
+  name: 'Personal Projects',
   github: 'https://github.com/VY-Groups',
   description:
-    'Technology company founded and led by Yash Kumar Dubey, building scalable software, cloud, automation and AI-driven solutions.',
+    'My independent software, cloud infrastructure, automation and AI-driven projects, developed for hands-on engineering and experimentation.',
 };
 
 export const colors = {
@@ -84,4 +81,4 @@ export const colors = {
   background: '#0a0e27',
 };
 
-export default { site, owner, socials, org, colors };
+export default { site, owner, socials, personalProjects, colors };

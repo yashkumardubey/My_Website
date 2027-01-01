@@ -3,7 +3,7 @@ import { FiSend, FiCheckCircle, FiCpu, FiServer, FiCode, FiSmartphone, FiBookOpe
 import { SiPython } from 'react-icons/si'
 import CountUp from './CountUp'
 import { getExperience } from '../utils/experience'
-import { owner, socials, org } from '../config/site'
+import { owner, socials, personalProjects } from '../config/site'
 import './Collaboration.css'
 
 export default function Collaboration() {
@@ -308,10 +308,9 @@ export default function Collaboration() {
         <div className="collaboration-notice" role="status" aria-live="polite">
           <span className="notice-dot" aria-hidden="true"></span>
           <div className="notice-text">
-            <strong>Available for new projects</strong> — expanded services coming soon,
-            powered by{' '}
-            <a href={org.url} target="_blank" rel="noopener noreferrer">
-              {org.name}
+            <strong>Available for new projects</strong> — explore my{' '}
+            <a href={personalProjects.github} target="_blank" rel="noopener noreferrer">
+              personal project repositories
             </a>
           </div>
         </div>
@@ -376,7 +375,7 @@ export default function Collaboration() {
             <div className="tile-tags" aria-hidden="true">
               <span>Retainers</span>
               <span>Open source</span>
-              <span>VY-Groups</span>
+              <span>Personal projects</span>
             </div>
             <span className="tile-watermark" aria-hidden="true"><FiUsers size={120} /></span>
           </article>
