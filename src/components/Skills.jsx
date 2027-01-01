@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import TechInfo from './TechInfo'
 import CountUp from './CountUp'
+import { featuredProjectCount } from '../data/projects'
 import { getExperience } from '../utils/experience'
 import './Skills.css'
 
@@ -69,12 +70,8 @@ export default function Skills() {
                 <p>Years of Experience</p>
               </div>
               <div className="summary-card">
-                <div className="summary-number"><CountUp value="10" /></div>
-                <p>Successful Projects</p>
-              </div>
-              <div className="summary-card">
-                <div className="summary-number"><CountUp value="99.99%" /></div>
-                <p>System Uptime</p>
+                <div className="summary-number"><CountUp value={String(featuredProjectCount)} /></div>
+                <p>Featured Personal Projects</p>
               </div>
             </div>
           </div>

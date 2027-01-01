@@ -4,6 +4,7 @@ import './Hero.css'
 import ParticleBackground from './ParticleBackground'
 import ScrollReveal from './ScrollReveal'
 import CountUp from './CountUp'
+import { featuredProjects, featuredProjectCount } from '../data/projects'
 import { getExperience } from '../utils/experience'
 import { owner, socials, personalProjects } from '../config/site'
 
@@ -26,7 +27,7 @@ export default function Hero() {
             </ScrollReveal>
             <ScrollReveal direction="up" delay={100}>
               <p className="hero-description">
-                I specialize in designing and implementing scalable cloud infrastructure, automating CI/CD pipelines, and optimizing Linux environments. With {experience.label} years of expertise in AWS, Kubernetes, and modern DevOps practices, I help organizations streamline their deployment processes and achieve 99.99% system uptime.
+                I work on cloud infrastructure, CI/CD automation, and Linux environments. My personal projects explore infrastructure automation, secure deployment workflows, and reliable systems.
               </p>
             </ScrollReveal>
 
@@ -37,12 +38,8 @@ export default function Hero() {
                   <span className="stat-label">Years Experience</span>
                 </div>
                 <div className="stat-item">
-                  <span className="stat-number"><CountUp value="10" /></span>
-                  <span className="stat-label">Projects</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-number"><CountUp value="99.99%" /></span>
-                  <span className="stat-label">Uptime</span>
+                  <span className="stat-number"><CountUp value={String(featuredProjectCount)} /></span>
+                  <span className="stat-label">Featured Personal Projects</span>
                 </div>
               </div>
             </ScrollReveal>
@@ -118,24 +115,22 @@ export default function Hero() {
               decoding="async"
               fetchpriority="high"
             />
-            <div className="hero-terminal" aria-label="Deployment status terminal">
+            <div className="hero-terminal" aria-label="Personal project overview">
               <div className="terminal-bar">
                 <span className="terminal-dots" aria-hidden="true">
                   <i className="dot dot-red" />
                   <i className="dot dot-yellow" />
                   <i className="dot dot-green" />
                 </span>
-                <span className="terminal-title">yash@dubey-devops — bash</span>
+                <span className="terminal-title">Personal project overview</span>
               </div>
               <div className="terminal-body">
-                <p><span className="t-prompt">$</span> deploy --status</p>
-                <p><span className="t-ok">[OK]</span> patchmaster · production</p>
-                <p><span className="t-ok">[OK]</span> hrms · production</p>
-                <p><span className="t-ok">[OK]</span> portfolio · edge cd · 99.99%</p>
-                <p><span className="t-prompt">$</span> <span className="t-cursor" aria-hidden="true" /></p>
+                {featuredProjects.map((project) => (
+                  <p key={project.id}><span className="t-ok">{project.title}</span> · {project.status}</p>
+                ))}
               </div>
               <div className="terminal-status">
-                <span className="status-led" aria-hidden="true" /> status: operational
+                Project overview, not live monitoring
               </div>
             </div>
           </ScrollReveal>

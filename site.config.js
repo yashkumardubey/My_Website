@@ -21,7 +21,7 @@ export const site = {
   url: 'https://yashkumardubey.dev',
   repo: 'https://github.com/yashkumardubey/My_Website',
   description:
-    'DevOps Engineer & Cloud Architect specializing in AWS, Kubernetes, CI/CD pipelines, Linux automation, and scalable cloud infrastructure. 3+ years delivering 99.99% uptime systems.',
+    'DevOps Engineer & Cloud Architect specializing in AWS, Kubernetes, CI/CD pipelines, Linux automation, and scalable cloud infrastructure. Professional experience in cloud infrastructure and automation.',
   shortDescription:
     'DevOps Engineer & Cloud Architect specializing in AWS, Kubernetes, CI/CD pipelines, Linux automation, and scalable cloud infrastructure.',
   manifestDescription:
@@ -40,7 +40,7 @@ export const owner = {
   photo: '/pic-800.webp',
   photoSmall: '/pic-400.webp',
   resume: '/#owner-documents',
-  worksFor: 'Freelance / Consulting',
+  worksFor: 'Speed Sign Technologies Pvt. Ltd.',
   bio: 'DevOps Engineer & Cloud Architect with 3+ years of experience designing and implementing scalable cloud infrastructure, automating CI/CD pipelines, and optimizing Linux environments.',
   knowsAbout: [
     'Amazon Web Services (AWS)',

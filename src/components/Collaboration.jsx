@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { FiSend, FiCheckCircle, FiCpu, FiServer, FiCode, FiSmartphone, FiBookOpen, FiBriefcase, FiTool, FiUsers, FiMail, FiLinkedin } from 'react-icons/fi'
 import { SiPython } from 'react-icons/si'
 import CountUp from './CountUp'
+import { featuredProjectCount } from '../data/projects'
 import { getExperience } from '../utils/experience'
 import { owner, socials, personalProjects } from '../config/site'
 import './Collaboration.css'
@@ -386,12 +387,8 @@ export default function Collaboration() {
               <span>Years Experience</span>
             </div>
             <div className="collab-stat">
-              <strong><CountUp value="99.99%" /></strong>
-              <span>Uptime Delivered</span>
-            </div>
-            <div className="collab-stat">
-              <strong><CountUp value="10+" /></strong>
-              <span>Projects Shipped</span>
+              <strong><CountUp value={String(featuredProjectCount)} /></strong>
+              <span>Featured Personal Projects</span>
             </div>
           </div>
 

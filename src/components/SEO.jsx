@@ -13,7 +13,7 @@ const sectionMeta = {
   },
   experience: {
     title: pageTitle('Experience'),
-    description: '3+ years of professional experience in DevOps, Cloud Architecture, and Infrastructure Automation. Work history with scalable systems and 99.99% uptime.',
+    description: 'Professional experience in DevOps, cloud infrastructure, Linux administration, and infrastructure automation.',
   },
   skills: {
     title: pageTitle('Skills & Expertise'),

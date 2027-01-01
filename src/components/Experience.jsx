@@ -15,9 +15,9 @@ export default function Experience() {
       description: 'Architecting and maintaining enterprise-grade CI/CD pipelines, managing Kubernetes infrastructure, and implementing DevSecOps practices.',
       highlights: ['CI/CD', 'Kubernetes', 'EKS', 'PostgreSQL', 'Pgpool-II', 'Ansible', 'DevSecOps', 'Mend', 'Vault', 'Monitoring'],
       achievements: [
-        'Architected and maintained enterprise-grade CI/CD pipelines, reducing deployment time by 45%',
-        'Deployed and operated Kubernetes (EKS) clusters achieving 99.9% uptime with automated scaling',
-        'Implemented PostgreSQL HA/DR using Pgpool-II and Ansible, reducing recovery time by 80%',
+        'Maintained CI/CD pipelines and deployment workflows',
+        'Deployed and operated Kubernetes (EKS) clusters with automated scaling',
+        'Worked on PostgreSQL high availability and disaster recovery with Pgpool-II and Ansible',
         'Integrated DevSecOps pipelines with Mend and Vault',
         'Built centralized monitoring and logging systems for proactive detection',
         'Actively handled production incidents and collaborated with development teams'
@@ -32,7 +32,7 @@ export default function Experience() {
       highlights: ['AWS', 'CI/CD', 'Kubernetes', 'CloudWatch', 'IAM', 'Linux', 'Infrastructure', 'Automation'],
       achievements: [
         'Managed AWS infrastructure ensuring secure, scalable, and cost-efficient environments',
-        'Built CI/CD pipelines improving release efficiency by 35%',
+        'Built CI/CD pipelines to automate releases',
         'Implemented Kubernetes clusters, CloudWatch monitoring, and IAM policies',
         'Optimized cloud costs through resource management and automation'
       ]
@@ -45,10 +45,10 @@ export default function Experience() {
       description: 'Administered Linux and Windows servers, implemented automated backup solutions, and provided proactive infrastructure support.',
       highlights: ['Linux', 'Windows', 'Rsync', 'SCP', 'SSH', 'cron', 'NAS', 'NFS', 'System Admin', 'Backup'],
       achievements: [
-        'Administered Linux and Windows servers ensuring 99.9% uptime',
-        'Automated backups using Rsync, SCP, SSH, and cron jobs reducing manual workload by 90%',
+        'Administered Linux and Windows servers',
+        'Automated backups using Rsync, SCP, SSH, and cron jobs',
         'Configured NAS servers with NFS and timestamp-based backups',
-        'Provided remote support with 15-minute response SLA'
+        'Provided remote infrastructure support'
       ]
     }
   ]

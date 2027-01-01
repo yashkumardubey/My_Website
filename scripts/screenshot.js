@@ -89,7 +89,7 @@ async function run() {
 
     // Key shots
     await sliceShots(page, '#collaboration', vp.name, vp.name === 'mobile' ? 780 : 880);
-    await clipShot(page, '.empty-stories-message', vp.name); // PatchOps coming-soon box
+    await sliceShots(page, '#success-stories', vp.name, vp.name === 'mobile' ? 780 : 880);
     await clipShot(page, '.collab-stats', vp.name);
     await clipShot(page, '.collab-quick', vp.name);
 
