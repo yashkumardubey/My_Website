@@ -5,8 +5,20 @@
   <link>https://yashkumardubey.dev/</link>
   <description>DevOps Engineer &amp; Cloud Architect specializing in AWS, Kubernetes, CI/CD pipelines, Linux automation, and scalable cloud infrastructure.</description>
   <language>en</language>
-  <lastBuildDate>Tue, 15 Sep 2026 00:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Fri, 01 Jan 2027 00:00:00 GMT</lastBuildDate>
   <atom:link href="https://yashkumardubey.dev/rss.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>Green CI Is Not Enough: Testing Rollback, Restart Recovery, and Signed Releases</title>
+    <link>https://yashkumardubey.dev/#blog-reliable-releases-ci-rollback-recovery</link>
+    <guid isPermaLink="true">https://yashkumardubey.dev/#blog-reliable-releases-ci-rollback-recovery</guid>
+    <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    <description>Lessons from my recent personal infrastructure projects: verify the exact release, test Windows and Linux upgrades, prove rollback works, and keep evidence of recovery before calling a deployment ready.</description>
+    <category>GitHub Actions</category>
+    <category>DevSecOps</category>
+    <category>CI/CD</category>
+    <category>CodeQL</category>
+    <category>Disaster Recovery</category>
+  </item>
   <item>
     <title>Kubernetes Fundamentals Every DevOps Engineer Should Know</title>
     <link>https://yashkumardubey.dev/#blog-kubernetes-fundamentals</link>

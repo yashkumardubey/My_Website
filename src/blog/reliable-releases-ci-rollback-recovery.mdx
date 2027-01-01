@@ -1,0 +1,117 @@
+export const meta = {
+  slug: 'reliable-releases-ci-rollback-recovery',
+  title: 'Green CI Is Not Enough: Testing Rollback, Restart Recovery, and Signed Releases',
+  date: '2027-01-01',
+  category: 'DevSecOps',
+  tags: ['GitHub Actions', 'DevSecOps', 'CI/CD', 'CodeQL', 'Disaster Recovery'],
+  excerpt: 'Lessons from my recent personal infrastructure projects: verify the exact release, test Windows and Linux upgrades, prove rollback works, and keep evidence of recovery before calling a deployment ready.',
+  readingTime: 6,
+}
+
+# {meta.title}
+
+One of the most useful lessons from my recent personal infrastructure projects is that a green CI pipeline is not the same thing as a reliable deployment. A build can compile, unit tests can pass, and a package can still leave a service in a broken state during an upgrade.
+
+Working through cross-platform validation, release integrity and recovery checks has changed the way I think about DevOps. Instead of asking only whether a release works, I want to know what happens when it fails halfway through.
+
+## 1. Separate the release gates
+
+My preferred approach is to treat a release as a series of gates, each with a specific purpose.
+
+| Gate | What it should prove |
+| --- | --- |
+| Build and tests | The code compiles and expected behavior is covered. |
+| Security analysis | Static analysis and dependency checks have run, with relevant findings reviewed. |
+| Package integrity | The exact artifact can be identified and its authenticity verified. |
+| Installation and upgrade | The package starts correctly and retains supported configuration and state. |
+| Failure and recovery | An interrupted or rejected deployment can return to a known-good state. |
+| Post-deployment validation | The newly deployed version is actually healthy and serving the expected workload. |
+
+A successful unit test is good evidence for the first gate. It does not automatically satisfy the others.
+
+## 2. Test the exact artifact you intend to deploy
+
+Build once, identify the artifact by its digest, and promote those same bytes through the acceptance tests. Rebuilding after approval can introduce an untested difference, even when the source code has not changed.
+
+On Linux and Windows, obtaining a SHA-256 digest is straightforward:
+
+```bash
+sha256sum release-package.zip
+```
+
+```powershell
+Get-FileHash -Path .\release-package.zip -Algorithm SHA256
+```
+
+Compare the result with the expected digest obtained through a trusted release manifest. A matching checksum proves a byte-for-byte match to that digest; it does not by itself prove that an authorized publisher produced the package.
+
+For authenticity, use a trusted signature or a verified build attestation. Bind approval to the repository, commit, workflow and artifact identity. GitHub's [artifact attestation documentation](https://docs.github.com/en/actions/concepts/security/artifact-attestations) is a useful starting point for establishing and verifying build provenance.
+
+If your environments are offline, plan how trusted verification metadata is distributed and refreshed before the deployment. A verification procedure that depends on unexpected internet access is not an offline deployment procedure.
+
+## 3. Build a realistic acceptance matrix
+
+I find it useful to exercise these cases on the operating systems and versions the software actually supports. Use disposable test environments and representative synthetic data rather than experimenting on a production host.
+
+| Scenario | Expected outcome |
+| --- | --- |
+| Fresh installation | Service starts, readiness succeeds and required access controls are in place. |
+| Upgrade from a supported version | Configuration and supported data survive; the expected version is running. |
+| Invalid or untrusted artifact | Installation is refused before it changes the running system. |
+| Interrupted update | Recovery resumes safely or restores the previous consistent state. |
+| Migration failure | Partial changes are handled through a tested recovery procedure. |
+| Service restart or test-machine reboot | The service returns with the correct configuration and persisted state. |
+| Rollback | The previous supported version is healthy and can use its expected state. |
+
+A service running is not enough. I check readiness, version identity and a representative functional request. For a network-facing service, that means testing the supported protocols rather than treating an HTTP health page as proof that every traffic path works.
+
+## 4. Design recovery before shipping
+
+Rollback should be part of the installation design, not a shell command written in a hurry during an incident.
+
+A useful transaction model is:
+
+```text
+Verify package and preconditions
+        |
+Prepare backup and record intent
+        |
+Apply change
+        |
+Validate readiness and functionality
+        |
+Commit if healthy; otherwise recover
+```
+
+Record the deployment phase in durable state so a restarted installer can tell whether a change was committed or interrupted. Snapshot or back up the relevant state before mutation where the platform supports it, and verify that a restore works.
+
+Be especially careful with database migrations. Installing an older binary is not a safe rollback if a newer version changed the schema incompatibly. Use backward-compatible migrations where practical, or maintain a tested restoration or forward-recovery procedure. Never assume every data migration can be reversed.
+
+## 5. Make DevSecOps checks meaningful
+
+GitHub Actions can automate these gates, and CodeQL can help identify classes of security defects in source code. I treat the output as evidence to review, not a certificate that the software is vulnerability-free.
+
+My release checklist includes:
+
+- Review the latest candidate commit, not an earlier successful run.
+- Require the relevant CI and security checks before merging, where the repository configuration supports this.
+- Keep build credentials and release signing authority separate from untrusted pull request code.
+- Inspect the results of code scanning and dependency checks, not merely the workflow's green badge.
+- Preserve test logs, artifact digests and recovery evidence for the approved version.
+- Run fresh checks on the merged branch before treating it as release-ready.
+
+GitHub documents how to configure [protected branches and required status checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [triage code scanning alerts in pull requests](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/triage-alerts-in-pull-requests).
+
+## 6. Be honest about what CI cannot prove
+
+Hosted runners are excellent for repeatable builds, functional tests and many failure-injection exercises. They are not automatically equivalent to a customer's actual servers, network topology, storage system or cluster.
+
+When physical failover, real operating-system reboot behavior, sustained throughput or hardware-dependent recovery matters, those scenarios need acceptance evidence from an appropriate environment. If I have only validated a simulation or a hosted-runner scenario, I label that result as such and keep the physical acceptance gate open.
+
+This distinction is important: a test should report what it actually exercised, not what we hope it implies.
+
+## My takeaway
+
+The release is not ready simply because it started successfully. It is ready when I can identify what was deployed, demonstrate that it behaves as expected, and show how the system is recovered when something goes wrong.
+
+For me, that is the difference between automating a deployment and engineering a reliable release process.
